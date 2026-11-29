@@ -48,6 +48,21 @@ def heading_for(day: date, today: date) -> str:
     return f"{rel} · {base}" if rel else base
 
 
+def week_relation(monday: date, today: date) -> str:
+    """Положение недели относительно текущей: текущая / следующая / прошлая."""
+    today_monday = today - timedelta(days=today.weekday())
+    diff = (monday - today_monday).days // 7
+    if diff == 0:
+        return "текущая неделя"
+    if diff == 1:
+        return "следующая неделя"
+    if diff == -1:
+        return "прошлая неделя"
+    if diff > 0:
+        return f"через {diff} нед."
+    return f"{abs(diff)} нед. назад"
+
+
 def format_lesson(lesson: Lesson, number: int | None = None) -> str:
     """Один ровный блок: Предмет: тип / время / место / преподаватель."""
     num = ""
@@ -102,6 +117,9 @@ def format_week(anchor: date, by_day: dict[date, list[Lesson]], today: date) -> 
 
     sunday = monday + timedelta(days=6)
     header = f"🗓 <b>Неделя {human_date(monday)} – {human_date(sunday)}</b>"
+    relation = week_relation(monday, today)
+    if relation:
+        header += f" · <i>{relation}</i>"
     return header + "\n\n" + "\n\n".join(blocks)
 
 
